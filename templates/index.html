@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Route Optimizer</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        body { margin: 0; font-family: Arial; }
+        .container { display: flex; height: 100vh; }
+        .left {
+            width: 30%;
+            padding: 30px;
+            background: linear-gradient(135deg, #f9fafb, #eef2ff);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .left h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+        .left label {
+           font-weight: 600;
+         margin-top: 15px;
+         display: block;
+         color: #374151;
+        }
+
+        .left select {
+           width: 100%;
+           padding: 12px;
+           margin-top: 8px;
+           border-radius: 8px;
+           border: 1px solid #d1d5db;
+           font-size: 14px;
+           background: white;
+           transition: border 0.3s, box-shadow 0.3s;
+        }
+        .left label {
+           font-weight: 600;
+         margin-top: 15px;
+         display: block;
+         color: #374151;
+        }
+
+        .left select {
+          width: 100%;
+         padding: 12px;
+         margin-top: 8px;
+         border-radius: 8px;
+         border: 1px solid #d1d5db;
+         font-size: 14px;
+         background: white;
+         transition: border 0.3s, box-shadow 0.3s;
+        }
+        .right { width: 70%; }
+        #map { height: 100%; }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="left">
+        <h2> 🚦 Smart Route Optimizer</h2>
+
+        <label>Source City</label> <br>
+        <select id="source">
+            <option>Hyderabad</option>
+            <option>Secunderabad</option>
+            <option>Gachibowli</option>
+            <option>Begumpet</option>
+            <option>Hitech City</option>
+        </select> <br>
+        
+        <label>Destination City</label><br>
+        <select id="destination">
+          <option>Hyderabad</option>
+          <option>Secunderabad</option>
+          <option>Gachibowli</option>
+          <option>Begumpet</option>
+          <option>Hitech City</option>
+        </select>
+
+
+        <button onclick="findRoute()">Find Shortest Route</button>
+
+        <h3 id="distance"></h3>
+    </div>
+
+    <div class="right">
+        <div id="map"></div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([17.3850, 78.4867], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    var routeLine;
+
+    function findRoute() {
+        let source = document.getElementById('source').value;
+        let destination = document.getElementById('destination').value;
+
+        fetch('http://127.0.0.1:5000/route', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source, destination })
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('distance').innerText =
+                "Shortest Distance: " + data.distance + " km";
+
+            if (routeLine) map.removeLayer(routeLine);
+
+            routeLine = L.polyline(data.coordinates, { color: 'blue' }).addTo(map);
+            map.fitBounds(routeLine.getBounds());
+        });
+    }
+</script>
+
+</body>
+</html>

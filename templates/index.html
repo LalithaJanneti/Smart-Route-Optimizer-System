@@ -106,7 +106,7 @@
         let source = document.getElementById('source').value;
         let destination = document.getElementById('destination').value;
 
-        fetch('http://127.0.0.1:5000/route', {
+        fetch('/route', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ source, destination })
